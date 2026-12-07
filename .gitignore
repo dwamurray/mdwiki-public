@@ -1,0 +1,8 @@
+data/login-attempts.json
+#.github
+#.github/
+# Wiki pages stay out of this public repo.
+content/**
+!content/.htaccess
+!content/home.md
+

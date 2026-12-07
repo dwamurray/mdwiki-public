@@ -1,0 +1,19 @@
+# -MultiViews: content negotiation can add another internal redirect and loop with the front controller.
+Options -Indexes -MultiViews
+RewriteEngine On
+
+# No RewriteBase on purpose. A relative substitution is resolved against the
+# directory this file sits in, so the same file works at / and at /mdwiki/.
+# A hardcoded RewriteBase is what made one of those installs 404 or loop.
+
+# Never serve config, the security helper, or rate-limit data.
+<FilesMatch "^(config|security|paths)\.php$">
+    Require all denied
+</FilesMatch>
+
+# REDIRECT_STATUS is empty only on the original request. After the internal
+# rewrite to index.php it is set, so index.php is not rewritten to itself.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?page=$1 [QSA,L]

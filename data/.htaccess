@@ -1,0 +1,2 @@
+# Rate-limit state must not be web-readable.
+Require all denied
