@@ -404,8 +404,22 @@ const Wiki = {
         const categories = this.parseCategories(markdown);
         if (!categories.length) return;
 
+        const top = this.categoryBox(categories, true);
+        const h1 = this.content.querySelector('h1');
+        if (h1) {
+            h1.insertAdjacentElement('afterend', top);
+        } else {
+            const actions = this.content.querySelector('.page-actions');
+            if (actions) actions.insertAdjacentElement('afterend', top);
+            else this.content.insertBefore(top, this.content.firstChild);
+        }
+
+        this.content.appendChild(this.categoryBox(categories));
+    },
+
+    categoryBox(categories, atTop) {
         const box = document.createElement('div');
-        box.className = 'page-categories';
+        box.className = 'page-categories' + (atTop ? ' page-categories-top' : '');
 
         const label = document.createElement('strong');
         label.textContent = 'Categories: ';
@@ -424,7 +438,7 @@ const Wiki = {
             box.appendChild(link);
         });
 
-        this.content.appendChild(box);
+        return box;
     },
 
     parseCategories(markdown) {
@@ -595,6 +609,7 @@ const Wiki = {
         } else {
             html += this.pagerHtml(Object.assign({ key: 'categories' }, info));
             html += this.renderCategoryItems(info.slice);
+            html += this.pagerHtml(Object.assign({ key: 'categories' }, info));
         }
 
         this.content.innerHTML = html;
@@ -684,6 +699,7 @@ const Wiki = {
                     '</a> <span class="category-count">(' + sub.count + ')</span></li>';
             });
             html += '</ul>';
+            html += this.pagerHtml(Object.assign({ key: 'subs' }, subInfo));
         }
 
         html += '<p>' + pageInfo.total + ' page' +
@@ -700,6 +716,7 @@ const Wiki = {
                     '">' + this.escapeHtml(page.title) + '</a></li>';
             });
             html += '</ul>';
+            html += this.pagerHtml(Object.assign({ key: 'pages' }, pageInfo));
         }
 
         html += '<p class="back-link"><a href="' + url('/categories') +
@@ -859,8 +876,9 @@ const Wiki = {
 
     addTableOfContents() {
         const headings = this.content.querySelectorAll('h2, h3, h4');
+        const sections = this.content.querySelectorAll('h2');
 
-        if (!headings.length) {
+        if (sections.length < 3) {
             return;
         }
 
@@ -930,7 +948,9 @@ const Wiki = {
         body.className = 'page-body';
 
         [...this.content.childNodes].forEach(node => {
-            if (node !== h1 && node !== actions) body.appendChild(node);
+            if (node === h1 || node === actions) return;
+            if (node.classList && node.classList.contains('page-categories-top')) return;
+            body.appendChild(node);
         });
 
         const columns = document.createElement('div');

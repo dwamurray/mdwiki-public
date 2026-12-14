@@ -638,6 +638,13 @@ tr:nth-child(even) td {
     text-decoration: none;
 }
 
+.page-categories-top {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    padding-top: 0;
+    border-top: none;
+}
+
 .back-link {
     margin-top: 1.75rem;
 }
