@@ -406,7 +406,6 @@ const Wiki = {
         if (!categories.length) return;
 
         const top = this.categoryBox(categories, true);
-        top.hidden = true;
         const h1 = this.content.querySelector('h1');
         if (h1) {
             h1.insertAdjacentElement('afterend', top);
@@ -424,10 +423,11 @@ const Wiki = {
         if (!top) return;
 
         const update = () => {
-            top.hidden = document.documentElement.scrollHeight <= window.innerHeight + 8;
+            top.classList.remove('is-shown');
+            const tallerThanScreen = this.content.offsetHeight > window.innerHeight;
+            top.classList.toggle('is-shown', tallerThanScreen);
         };
 
-        top.hidden = true;
         update();
         this.content.querySelectorAll('img').forEach(img => {
             if (!img.complete) img.addEventListener('load', update, { once: true });
