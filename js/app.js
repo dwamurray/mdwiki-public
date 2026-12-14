@@ -286,6 +286,7 @@ const Wiki = {
             this.addSectionEdits(data.markdown, page);
             this.makeTablesSortable();
             this.addLastModified(data.modified);
+            this.placeTopCategories();
         } catch (error) {
             this.content.innerHTML = '<h1>Page not found</h1><p>' +
                 this.escapeHtml(error.message) + '</p>';
@@ -405,6 +406,7 @@ const Wiki = {
         if (!categories.length) return;
 
         const top = this.categoryBox(categories, true);
+        top.hidden = true;
         const h1 = this.content.querySelector('h1');
         if (h1) {
             h1.insertAdjacentElement('afterend', top);
@@ -415,6 +417,21 @@ const Wiki = {
         }
 
         this.content.appendChild(this.categoryBox(categories));
+    },
+
+    placeTopCategories() {
+        const top = this.content.querySelector('.page-categories-top');
+        if (!top) return;
+
+        const update = () => {
+            top.hidden = document.documentElement.scrollHeight <= window.innerHeight + 8;
+        };
+
+        top.hidden = true;
+        update();
+        this.content.querySelectorAll('img').forEach(img => {
+            if (!img.complete) img.addEventListener('load', update, { once: true });
+        });
     },
 
     categoryBox(categories, atTop) {
